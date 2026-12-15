@@ -88,7 +88,6 @@ int main(){
     cout<<'\n';
 
 
-
     cout<<"All tests passed.\n";
 
 

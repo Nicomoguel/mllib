@@ -1,6 +1,8 @@
 #ifndef MATRIX2D_H
 #define MATRIX2D_H
 #include <utility>
+#include <math.h>
+#include <algorithm>
 
 template<class T>
 class Matrix2D{
@@ -82,6 +84,24 @@ class Matrix2D{
     void swapCols(int index1, int index2);
 
     void fill(const T& value);
+
+    // matrix reduction functions
+
+    T sum();
+
+    T mean();
+
+    T max();
+
+    T min();
+
+    T trace();
+
+    double norm(); // sqrt of the sum of all the squared elements
+
+
+
+
 
     private: 
     int Sub2Ind(int row, int col); // convert indexes to linear index
@@ -579,6 +599,83 @@ void Matrix2D<T>::fill(const T& value){
     for(int i = 0; i < nElements; i++){
         matrixData[i] = value;
     }
+}
+
+// ===========================================
+// SUM OF ALL THE COEFICIENTS OF THE MATRIX
+// ===========================================
+
+template<class T>
+T Matrix2D<T>::sum(){
+    T elem = 0.0;
+    for(int i = 0; i < nElements; i++){
+        elem += matrixData[i];
+    }
+    return elem;
+}
+
+// ===========================================
+// AVERAGE OF ALL ELEMENTS IN A MATRIX
+// ===========================================
+
+template<class T>
+T Matrix2D<T>::mean(){
+    T sumOfElements = sum();
+    if(nElements == 0) return 0.0;
+    return sumOfElements/nElements;
+}
+
+// ===========================================
+// MAXIMUM AND MINIMUM VALUE IN A MATRIX
+// ===========================================
+
+template<class T>
+T Matrix2D<T>::max(){
+    T maxElem = matrixData[0];
+    for(int i = 1; i < nElements; i++){
+        maxElem = std::max(maxElem, matrixData[i]);
+    }
+    return maxElem;
+}
+
+template<class T>
+T Matrix2D<T>::min(){
+    T minElem = matrixData[0];
+    for(int i = 1; i < nElements; i++){
+        minElem = std::min(minElem, matrixData[i]);
+    }
+    return minElem;
+}
+
+// ===========================================
+// TRACE OF MATRIX
+// ===========================================
+
+template<class T>
+T Matrix2D<T>::trace(){
+    T sum = 0.0;
+    for(int i = 0; i < nRows; i++){
+        for(int j = 0; j < nCols; j++){
+            if(i == j){
+                int linearIndex = Sub2Ind(i,j);
+                sum += matrixData[linearIndex];
+            }
+        }
+    }
+    return sum;
+}
+
+// ===========================================
+// NORM OF MATRIX (FORBENIUS FORM)
+// ===========================================
+
+template<class T>
+double Matrix2D<T>::norm(){
+    T sum = 0.0;
+    for(int i = 0; i < nElements; i++){
+        sum += matrixData[i] * matrixData[i];
+    }
+    return sqrt(sum);
 }
 
 #endif
