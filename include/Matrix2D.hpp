@@ -66,6 +66,16 @@ class Matrix2D{
 
     Matrix2D<T> transpose();
 
+    // matrix manipulation functions
+
+    Matrix2D<T> reshape(int newRows, int newCols);
+
+    Matrix2D<T> flatten();
+
+    Matrix2D<T> row(int rowIndex);
+
+    Matrix2D<T> col(int colIndex);
+
     private: 
     int Sub2Ind(int row, int col); // convert indexes to linear index
 
@@ -438,6 +448,86 @@ Matrix2D<T> Matrix2D<T>::transpose(){
     Matrix2D<T> result(nRows, nCols, temp);
     delete[] temp;
     return result;
+
+}
+
+// ===========================================
+// MATRIX MANIPULATION FUNCTIONS
+// ===========================================
+
+// ===========================================
+// RESHAPE MATRIX
+// ===========================================
+template<class T>
+Matrix2D<T> Matrix2D<T>::reshape(int newRows, int newCols){
+    if(newRows * newCols != this->nElements){
+        Matrix2D<T> result(1,1);
+        return result;
+    }
+    int nRows = newRows;
+    int nCols = newCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    int index = 0;
+    for(int i = 0; i < nElements; i++){
+        temp[i] = matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// FLATTEN MATRIX
+// ===========================================
+template<class T>
+Matrix2D<T> Matrix2D<T>::flatten(){
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = matrixData[i];
+    }
+    Matrix2D<T> result(1,nElements, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// GET ROW OR COLUMN OPERATIONS
+// ===========================================
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::row(int rowIndex){
+    if(rowIndex < 0 || rowIndex > nRows){
+        Matrix2D<T> result(1,1);
+        return result;
+    }
+
+    T* temp = new T[nCols];
+    for(int i = 0; i < nCols; i++){
+        T elem = getElement(rowIndex, i);
+        temp[i] = elem;
+    }
+    Matrix2D<T>result(1, nCols, temp);
+    delete[] temp;
+    return result;
+    
+}
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::col(int colIndex){
+    if(colIndex < 0 || colIndex > nCols){
+        Matrix2D<T> result(1,1);
+        return result;
+    }
+
+    T* temp = new T[nRows];
+    for(int i = 0; i < nRows; i++){
+        T elem = getElement(i, colIndex);
+        temp[i] = elem;
+    }
+    Matrix2D<T>result(nRows, 1, temp);
+    delete[] temp;
+    return result; 
 
 }
 
