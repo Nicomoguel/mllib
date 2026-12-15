@@ -3,6 +3,8 @@
 #include <utility>
 #include <math.h>
 #include <algorithm>
+#include <iterator>
+#include <random>
 
 template<class T>
 class Matrix2D{
@@ -21,7 +23,7 @@ class Matrix2D{
     bool resize(int nRows, int nCols);
 
     // element access
-    T getElement(int row, int col);
+    T getElement(int row, int col) const;
     bool setElement(int row, int col, T element);
     int getNumRows();
     int getNumCols();
@@ -67,17 +69,17 @@ class Matrix2D{
     // hadamard product
     Matrix2D<T> hadamard(const Matrix2D<T>& ref);
 
-    Matrix2D<T> transpose();
+    Matrix2D<T> transpose() const;
 
     // matrix manipulation functions
 
-    Matrix2D<T> reshape(int newRows, int newCols);
+    Matrix2D<T> reshape(int newRows, int newCols) const;
 
-    Matrix2D<T> flatten();
+    Matrix2D<T> flatten() const;
 
-    Matrix2D<T> row(int rowIndex);
+    Matrix2D<T> row(int rowIndex) const;
 
-    Matrix2D<T> col(int colIndex);
+    Matrix2D<T> col(int colIndex) const;
 
     void swapRows(int index1, int index2);
 
@@ -87,24 +89,35 @@ class Matrix2D{
 
     // matrix reduction functions
 
-    T sum();
+    T sum() const;
 
-    T mean();
+    T mean() const;
 
-    T max();
+    T max() const;
 
-    T min();
+    T min() const;
 
-    T trace();
+    T trace() const;
 
-    double norm(); // sqrt of the sum of all the squared elements
+    double norm() const; // sqrt of the sum of all the squared elements
+
+    // matrix construction methods
+
+    static Matrix2D<T>zeros(int rows, int cols);
+
+    static Matrix2D<T>ones(int rows, int cols);
+
+    static Matrix2D<T>identity(int size);
+
+    static Matrix2D<T>random(int rows, int cols, const T& minimum, const T& maximum);
+
 
 
 
 
 
     private: 
-    int Sub2Ind(int row, int col); // convert indexes to linear index
+    int Sub2Ind(int row, int col) const; // convert indexes to linear index
 
     private:
     T* matrixData;
@@ -198,7 +211,7 @@ bool Matrix2D<T>::resize(int nRows, int nCols){
 
 
 template<class T>
-T Matrix2D<T>::getElement(int row, int col){
+T Matrix2D<T>::getElement(int row, int col) const{
     int linearIndex = Sub2Ind(row, col);
     if(linearIndex >= 0) return matrixData[linearIndex];
      return 0.0;
@@ -242,7 +255,7 @@ bool Matrix2D<T>::operator==(const Matrix2D<T>& ref){
 // ===========================================
 
 template<class T>
-int Matrix2D<T>::Sub2Ind(int row, int col){
+int Matrix2D<T>::Sub2Ind(int row, int col) const{
     if(row < nRows && col < nCols){
         return (row * nCols) + col;
     }
@@ -459,7 +472,7 @@ Matrix2D<T> Matrix2D<T>::hadamard(const Matrix2D<T>& ref){
 // ===========================================
 
 template<class T>
-Matrix2D<T> Matrix2D<T>::transpose(){
+Matrix2D<T> Matrix2D<T>::transpose() const{
     int nCols = this->nRows;
     int nRows = this->nCols;
     int nElements = nCols * nRows;
@@ -486,7 +499,7 @@ Matrix2D<T> Matrix2D<T>::transpose(){
 // RESHAPE MATRIX
 // ===========================================
 template<class T>
-Matrix2D<T> Matrix2D<T>::reshape(int newRows, int newCols){
+Matrix2D<T> Matrix2D<T>::reshape(int newRows, int newCols) const{
     if(newRows * newCols != this->nElements){
         Matrix2D<T> result(1,1);
         return result;
@@ -508,7 +521,7 @@ Matrix2D<T> Matrix2D<T>::reshape(int newRows, int newCols){
 // FLATTEN MATRIX
 // ===========================================
 template<class T>
-Matrix2D<T> Matrix2D<T>::flatten(){
+Matrix2D<T> Matrix2D<T>::flatten() const{
     T* temp = new T[nElements];
     for(int i = 0; i < nElements; i++){
         temp[i] = matrixData[i];
@@ -523,7 +536,7 @@ Matrix2D<T> Matrix2D<T>::flatten(){
 // ===========================================
 
 template<class T>
-Matrix2D<T> Matrix2D<T>::row(int rowIndex){
+Matrix2D<T> Matrix2D<T>::row(int rowIndex) const{
     if(rowIndex < 0 || rowIndex >= nRows){
         Matrix2D<T> result(1,1);
         return result;
@@ -541,7 +554,7 @@ Matrix2D<T> Matrix2D<T>::row(int rowIndex){
 }
 
 template<class T>
-Matrix2D<T> Matrix2D<T>::col(int colIndex){
+Matrix2D<T> Matrix2D<T>::col(int colIndex) const{
     if(colIndex < 0 || colIndex >= nCols){
         Matrix2D<T> result(1,1);
         return result;
@@ -606,7 +619,7 @@ void Matrix2D<T>::fill(const T& value){
 // ===========================================
 
 template<class T>
-T Matrix2D<T>::sum(){
+T Matrix2D<T>::sum() const{
     T elem = 0.0;
     for(int i = 0; i < nElements; i++){
         elem += matrixData[i];
@@ -619,7 +632,7 @@ T Matrix2D<T>::sum(){
 // ===========================================
 
 template<class T>
-T Matrix2D<T>::mean(){
+T Matrix2D<T>::mean() const{
     T sumOfElements = sum();
     if(nElements == 0) return 0.0;
     return sumOfElements/nElements;
@@ -630,7 +643,7 @@ T Matrix2D<T>::mean(){
 // ===========================================
 
 template<class T>
-T Matrix2D<T>::max(){
+T Matrix2D<T>::max() const{
     T maxElem = matrixData[0];
     for(int i = 1; i < nElements; i++){
         maxElem = std::max(maxElem, matrixData[i]);
@@ -639,7 +652,7 @@ T Matrix2D<T>::max(){
 }
 
 template<class T>
-T Matrix2D<T>::min(){
+T Matrix2D<T>::min() const{
     T minElem = matrixData[0];
     for(int i = 1; i < nElements; i++){
         minElem = std::min(minElem, matrixData[i]);
@@ -652,7 +665,7 @@ T Matrix2D<T>::min(){
 // ===========================================
 
 template<class T>
-T Matrix2D<T>::trace(){
+T Matrix2D<T>::trace() const{
     T sum = 0.0;
     for(int i = 0; i < nRows; i++){
         for(int j = 0; j < nCols; j++){
@@ -666,16 +679,83 @@ T Matrix2D<T>::trace(){
 }
 
 // ===========================================
-// NORM OF MATRIX (FORBENIUS FORM)
+// NORM OF MATRIX (FORBENIUS NORM)
 // ===========================================
 
 template<class T>
-double Matrix2D<T>::norm(){
+double Matrix2D<T>::norm() const{
     T sum = 0.0;
     for(int i = 0; i < nElements; i++){
         sum += matrixData[i] * matrixData[i];
     }
     return sqrt(sum);
 }
+
+// ===========================================
+// MATRIX CONSTRUCTION FUNCTIONS
+// ===========================================
+template<class T>
+Matrix2D<T> Matrix2D<T>::zeros(int rows, int cols){
+    Matrix2D<T> result(rows, cols);
+    return result;
+}
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::ones(int rows, int cols){
+    int nElements = rows * cols;
+    T* temp = new T[nElements];
+    //std::fill(std::begin(temp), std::end(temp), 1.0);
+    std::fill(temp, temp + nElements, T{1});
+    Matrix2D<T>result(rows, cols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::identity(int size){
+    int nElements = size*size;
+    T* temp = new T[nElements];
+    for(int i = 0; i < size; i++){
+        for(int j = 0; j < size; j++){
+            int linearIndex = i*size + j;
+            if(i == j) temp[linearIndex] = 1;
+            else temp[linearIndex] = 0;
+        }
+    }
+    Matrix2D<T>result(size, size, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::random(int rows, int cols, const T& minimum, const T& maximum){
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    int nElements = rows * cols;
+    T* temp = new T[nElements];
+    if constexpr(std::is_integral_v<T>){
+        // es int o long
+        std::uniform_int_distribution<> dist(minimum, maximum);
+        for(int i = 0; i < nElements; i++){
+            T randomVal = dist(gen);
+            temp[i] = randomVal;
+        }  
+    }
+    else{
+        // es float o double std::is_floating_point<T>
+        std::uniform_real_distribution<> dist(minimum, maximum);
+        for(int i = 0; i < nElements; i++){
+            T randomVal = dist(gen);
+            temp[i] = randomVal;
+        }
+    }
+
+    Matrix2D<T> answer(rows, cols, temp);
+    delete[] temp;
+    return answer;
+}
+
+
+
 
 #endif
