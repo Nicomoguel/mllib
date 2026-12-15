@@ -81,6 +81,8 @@ class Matrix2D{
 
     void swapCols(int index1, int index2);
 
+    void fill(const T& value);
+
     private: 
     int Sub2Ind(int row, int col); // convert indexes to linear index
 
@@ -566,6 +568,17 @@ void Matrix2D<T>::swapCols(int index1, int index2){
         std::swap(matrixData[linearIndex1], matrixData[linearIndex2]);
     }
 
+}
+
+// ===========================================
+// FILL A MATRIX WITH A VALUE
+// ===========================================
+
+template<class T>
+void Matrix2D<T>::fill(const T& value){
+    for(int i = 0; i < nElements; i++){
+        matrixData[i] = value;
+    }
 }
 
 #endif

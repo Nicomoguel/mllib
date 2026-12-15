@@ -80,6 +80,13 @@ int main(){
 
     cout<<'\n';
 
+    cout<<"Filling matrix 1 with 1's: \n";
+
+    matrix1.fill(1.0);
+    PrintMatrix(matrix1);
+
+    cout<<'\n';
+
 
 
     cout<<"All tests passed.\n";
