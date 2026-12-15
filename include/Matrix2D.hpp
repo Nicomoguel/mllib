@@ -1,5 +1,6 @@
 #ifndef MATRIX2D_H
 #define MATRIX2D_H
+#include <utility>
 
 template<class T>
 class Matrix2D{
@@ -75,6 +76,10 @@ class Matrix2D{
     Matrix2D<T> row(int rowIndex);
 
     Matrix2D<T> col(int colIndex);
+
+    void swapRows(int index1, int index2);
+
+    void swapCols(int index1, int index2);
 
     private: 
     int Sub2Ind(int row, int col); // convert indexes to linear index
@@ -497,7 +502,7 @@ Matrix2D<T> Matrix2D<T>::flatten(){
 
 template<class T>
 Matrix2D<T> Matrix2D<T>::row(int rowIndex){
-    if(rowIndex < 0 || rowIndex > nRows){
+    if(rowIndex < 0 || rowIndex >= nRows){
         Matrix2D<T> result(1,1);
         return result;
     }
@@ -515,7 +520,7 @@ Matrix2D<T> Matrix2D<T>::row(int rowIndex){
 
 template<class T>
 Matrix2D<T> Matrix2D<T>::col(int colIndex){
-    if(colIndex < 0 || colIndex > nCols){
+    if(colIndex < 0 || colIndex >= nCols){
         Matrix2D<T> result(1,1);
         return result;
     }
@@ -528,6 +533,38 @@ Matrix2D<T> Matrix2D<T>::col(int colIndex){
     Matrix2D<T>result(nRows, 1, temp);
     delete[] temp;
     return result; 
+
+}
+
+// ===========================================
+// SWAP ROWS AND COLUMNS OPERATIONS
+// ===========================================
+
+template<class T>
+void Matrix2D<T>::swapRows(int index1, int index2){
+
+    if(index1 < 0 || index1 >= nRows || index2 < 0 || index2 >= nRows){
+        return;
+    }
+
+    for(int i = 0; i < nCols; i++){
+        int linearIndex1 = Sub2Ind(index1, i);
+        int linearIndex2 = Sub2Ind(index2, i);
+        std::swap(matrixData[linearIndex1], matrixData[linearIndex2]);
+    }
+}
+
+template<class T>
+void Matrix2D<T>::swapCols(int index1, int index2){
+    if(index1 < 0 || index1 >= nCols || index2 < 0 || index2 >= nCols){
+        return;
+    }
+
+    for(int i = 0; i < nRows; i++){
+        int linearIndex1 = Sub2Ind(i, index1);
+        int linearIndex2 = Sub2Ind(i, index2);
+        std::swap(matrixData[linearIndex1], matrixData[linearIndex2]);
+    }
 
 }
 

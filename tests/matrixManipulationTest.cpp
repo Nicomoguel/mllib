@@ -60,9 +60,27 @@ int main(){
     cout<<'\n';
 
     cout<<"Matrix 2 col 1: \n";
+
     Matrix2D<double> matrix6 = matrix2.col(0);
     PrintMatrix(matrix6);
+
     cout<<'\n';
+
+    cout<<"Swapping row 1 and 3 of matrix 1: \n";
+
+    matrix1.swapRows(0, 2);
+    PrintMatrix(matrix1);
+
+    cout<<'\n';
+
+    cout<<"Swapping col 1 and 2 of matrix 2: \n";
+
+    matrix2.swapCols(0,1);
+    PrintMatrix(matrix2);
+
+    cout<<'\n';
+
+
 
     cout<<"All tests passed.\n";
 
