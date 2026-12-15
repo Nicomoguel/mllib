@@ -58,6 +58,14 @@ class Matrix2D{
     // matrix * scalar
     template <class U> friend Matrix2D<U> operator* (const Matrix2D<U>& ref, const U& scalar);
 
+    // matrix / scalar
+    template<class U> friend Matrix2D<U> operator/ (const Matrix2D<U>& ref, const U& scalar);
+
+    // hadamard product
+    Matrix2D<T> hadamard(const Matrix2D<T>& ref);
+
+    Matrix2D<T> transpose();
+
     private: 
     int Sub2Ind(int row, int col); // convert indexes to linear index
 
@@ -367,6 +375,70 @@ Matrix2D<T> operator*(const Matrix2D<T>& ref, const T& scalar){
     Matrix2D result(nRows, nCols, temp);
     delete[] temp;
     return result;
+}
+
+// ===========================================
+// DIVISION BY SCALAR
+// ===========================================
+
+template<class T>
+Matrix2D<T> operator/ (const Matrix2D<T>& ref, const T& scalar){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = ref.matrixData[i] / scalar;
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// HADAMARD PRODUCT
+// ===========================================
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::hadamard(const Matrix2D<T>& ref){
+    if(nCols != ref.nCols || nRows != ref.nRows){
+        Matrix2D<T> result(1,1);
+        return result;
+    }
+    int nCols = this->nCols;
+    int nRows = this->nRows;
+    int nElements = this->nElements;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = this->matrixData[i] * ref.matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// TRANSPOSE MATRIX
+// ===========================================
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::transpose(){
+    int nCols = this->nRows;
+    int nRows = this->nCols;
+    int nElements = nCols * nRows;
+
+    T* temp = new T[nElements];
+
+    for(int i = 0; i < this->nRows; i++){
+        for(int j = 0; j < this->nCols; j++){
+            temp[j * nCols + i] = matrixData[i * nRows + j]; 
+        }
+    }
+
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+
 }
 
 #endif
