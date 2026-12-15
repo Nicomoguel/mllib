@@ -1,0 +1,372 @@
+#ifndef MATRIX2D_H
+#define MATRIX2D_H
+
+template<class T>
+class Matrix2D{
+
+    public:
+    // define constructors
+    Matrix2D(); // no args constructor
+    Matrix2D(int nRows, int nCols); // row and col constructor
+    Matrix2D(int nRows, int nCols, const T* data); // row, col, and data constructor
+    Matrix2D(const Matrix2D<T>& inputMatrix); // copy constructor
+
+    // destructor
+    ~Matrix2D();
+
+    // configuration
+    bool resize(int nRows, int nCols);
+
+    // element access
+    T getElement(int row, int col);
+    bool setElement(int row, int col, T element);
+    int getNumRows();
+    int getNumCols();
+    
+
+    // overload == operator
+    bool operator== (const Matrix2D<T>& ref);
+
+    // overload +, - and * operators
+
+    // matrix + matrix
+    template <class U> friend Matrix2D<U> operator+ (const Matrix2D<U>& lRef, const Matrix2D<U>& rRef);
+
+    // matrix + scalar
+    template <class U> friend Matrix2D<U> operator+ (const Matrix2D<U>& ref, const U& refElem);
+
+    // scalar + matrix
+    template <class U> friend Matrix2D<U> operator+ (const U& refElem, const Matrix2D<U>& ref);
+
+
+    // matrix - matrix
+    template <class U> friend Matrix2D<U> operator- (const Matrix2D<U>& lRef, const Matrix2D<U>& rRef);
+
+    // matrix - scalar
+    template <class U> friend Matrix2D<U> operator- (const Matrix2D<U>& ref, const U& refElem);
+
+    // scalar - matrix
+    template <class U> friend Matrix2D<U> operator- (const U& refElem, const Matrix2D<U>& ref);
+
+
+    // matrix * matrix
+    template <class U> friend Matrix2D<U> operator* (const Matrix2D<U>& lRef, const Matrix2D<U>& rRef);
+
+    // scalar * matrix
+    template <class U> friend Matrix2D<U> operator* (const U& scalar, const Matrix2D<U>& ref);
+
+    // matrix * scalar
+    template <class U> friend Matrix2D<U> operator* (const Matrix2D<U>& ref, const U& scalar);
+
+    private: 
+    int Sub2Ind(int row, int col); // convert indexes to linear index
+
+    private:
+    T* matrixData;
+    int nRows, nCols, nElements;
+
+
+};
+
+// ===========================================
+// CONSTRUCTOR AND DESTRUCTOR FUNCTIONS
+// ===========================================
+
+template<class T> // no args constructor
+Matrix2D<T>::Matrix2D(){
+    nRows = 1;
+    nCols = 1;
+    nElements = 1;
+    matrixData = new T[nElements];
+    matrixData[0] = 0.0;
+}
+
+template<class T>
+Matrix2D<T>::Matrix2D(int nRows, int nCols){
+    this->nRows = nRows;
+    this->nCols = nCols;
+    nElements = nRows * nCols;
+    matrixData = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        matrixData[i] = 0.0;
+    }
+}
+
+template<class T>
+Matrix2D<T>::Matrix2D(int nRows, int nCols, const T* data){
+    this->nRows = nRows;
+    this->nCols = nCols;
+    nElements = nRows * nCols;
+    matrixData = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        matrixData[i] = data[i];
+    }
+}
+
+template<class T>
+Matrix2D<T>::Matrix2D(const Matrix2D<T>& inputMatrix){
+    nRows = inputMatrix.nRows;
+    nCols = inputMatrix.nCols;
+    nElements = inputMatrix.nElements;
+    matrixData = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        matrixData[i] = inputMatrix.matrixData[i];
+    }
+}
+
+// ===========================================
+// DESTRUCTOR FUNCTION
+// ===========================================
+
+template<class T>
+Matrix2D<T>::~Matrix2D(){
+    if(matrixData != nullptr){
+        delete[] matrixData;
+    }
+}
+
+// ===========================================
+// CONFIGURATION FUNCTION
+// ===========================================
+
+template<class T>
+bool Matrix2D<T>::resize(int nRows, int nCols){
+    this->nRows = nRows;
+    this->nCols = nCols;
+    nElements = nRows * nCols; // define the new size
+    delete[] matrixData; // delete the current matrix
+    matrixData = new T[nElements]; // define the new matrix
+    if(matrixData != nullptr){
+        for(int i = 0; i < nElements; i++){
+            matrixData[i] = 0.0; // set the values of the new matrix in zero
+        }
+        return true;
+    }
+    else{
+        return false;
+    }
+}
+
+// ===========================================
+// ELEMENT ACCESS FUNCTIONS
+// ===========================================
+
+
+template<class T>
+T Matrix2D<T>::getElement(int row, int col){
+    int linearIndex = Sub2Ind(row, col);
+    if(linearIndex >= 0) return matrixData[linearIndex];
+     return 0.0;
+}
+
+template<class T>
+bool Matrix2D<T>::setElement(int row, int col, T element){
+    int linearIndex = Sub2Ind(row, col);
+    if(linearIndex >= 0){
+        matrixData[linearIndex] = element;
+        return true;
+    }
+    return false;
+}
+
+template<class T>
+int Matrix2D<T>::getNumRows(){
+    return nRows;
+}
+
+template<class T>
+int Matrix2D<T>::getNumCols(){
+    return nCols;
+}
+
+// ===========================================
+// OVERLOAD OPERATOR == FUNCTION
+// ===========================================
+
+template<class T>
+bool Matrix2D<T>::operator==(const Matrix2D<T>& ref){
+    if(nRows != ref.nRows || nCols != ref.nCols) return false;
+    for(int i = 0; i < nElements; i++){
+        if(matrixData[i] != ref.matrixData[i]) return false;
+    }
+    return true;
+}
+
+// ===========================================
+// PRIVATE FUNCTION
+// ===========================================
+
+template<class T>
+int Matrix2D<T>::Sub2Ind(int row, int col){
+    if(row < nRows && col < nCols){
+        return (row * nCols) + col;
+    }
+    return -1;
+}
+
+// ===========================================
+// ARITHMETIC OPERATIONS
+// ===========================================
+
+// ===========================================
+// ADDITION
+// ===========================================
+
+template<class T>
+Matrix2D<T> operator+(const Matrix2D<T>& lRef, const Matrix2D<T>& rRef){
+    int nRows = lRef.nRows;
+    int nCols = lRef.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = lRef.matrixData[i] + rRef.matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> operator+(const Matrix2D<T>& ref, const T& refElem){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = ref.matrixData[i] + refElem;
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> operator+(const T& refElem, const Matrix2D<T>& ref){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = refElem + ref.matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// SUBTRACTION
+// ===========================================
+
+template<class T>
+Matrix2D<T> operator-(const Matrix2D<T>& lRef, const Matrix2D<T>& rRef){
+    int nRows = lRef.nRows;
+    int nCols = lRef.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = lRef.matrixData[i] - rRef.matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> operator-(const Matrix2D<T>& ref, const T& refElem){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = ref.matrixData[i] - refElem;
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> operator-(const T& refElem, const Matrix2D<T>& ref){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = refElem - ref.matrixData[i];
+    }
+    Matrix2D<T> result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+// ===========================================
+// MULTIPLICATION
+// ===========================================
+
+template<class T>
+Matrix2D<T> operator*(const Matrix2D<T>& lRef, const Matrix2D<T>& rRef){
+
+    if(lRef.nCols == rRef.nRows){
+        T* temp = new T[lRef.nRows * rRef.nCols];
+
+        // loop through each row of the lRef
+        for(int i = 0; i < lRef.nRows; i++){
+            // loop through each column on the rRef
+            for(int j = 0; j < rRef.nCols; j++){
+
+                T element = 0.0;
+
+                // loop through each element of this lRef row
+                for(int k = 0; k < lRef.nCols; k++){
+                    int lRefLinearIndex = (i * lRef.nCols) + k; // lRef[i][k]
+                    int rRefLinearIndex = (k * rRef.nCols) + j; // rRef[k][j]
+                    element += (lRef.matrixData[lRefLinearIndex] * rRef.matrixData[rRefLinearIndex]); // element[i][j] += lRef[i][k] * rRef[k][j]
+                }
+
+                int elemLinearIndex = (i * rRef.nCols) + j; // calculate linear [i][j]
+                temp[elemLinearIndex] = element;
+
+            }
+        }
+
+        Matrix2D result(lRef.nRows, rRef.nCols, temp);
+        return result;
+
+    }
+    else{
+        Matrix2D<T> result(1,1);
+        return result;
+    }
+
+}
+
+template<class T>
+Matrix2D<T> operator*(const T& scalar, const Matrix2D<T>& ref){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = ref.matrixData[i] * scalar;
+    }
+    Matrix2D result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+template<class T>
+Matrix2D<T> operator*(const Matrix2D<T>& ref, const T& scalar){
+    int nRows = ref.nRows;
+    int nCols = ref.nCols;
+    int nElements = nRows * nCols;
+    T* temp = new T[nElements];
+    for(int i = 0; i < nElements; i++){
+        temp[i] = scalar * ref.matrixData[i];
+    }
+    Matrix2D result(nRows, nCols, temp);
+    delete[] temp;
+    return result;
+}
+
+#endif

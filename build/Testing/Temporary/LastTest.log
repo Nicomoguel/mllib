@@ -1,0 +1,45 @@
+Start testing: Dec 14 18:39 CST
+----------------------------------------------------------
+1/1 Testing: matrix2d_tests
+1/1 Test: matrix2d_tests
+Command: "/home/nicolas/mllib/build/matrix2d_tests"
+Directory: /home/nicolas/mllib/build
+"matrix2d_tests" start time: Dec 14 18:39 CST
+Output:
+----------------------------------------------------------
+Elements of matrix 1: 
+1 2 3 4 
+5 6 7 8 
+9 10 11 12 
+
+Elements of matrix 2: 
+13 14 15 
+16 17 18 
+19 20 21 
+22 23 24 
+
+Matrix 1 + 5.0: 
+6 7 8 9 
+10 11 12 13 
+14 15 16 17 
+
+Matrix 2 * 5.0: 
+65 70 75 
+80 85 90 
+95 100 105 
+110 115 120 
+
+Matrix 1 * Matrix 4: 
+190 200 210 
+470 496 522 
+750 792 834 
+All test passed 5/5.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"matrix2d_tests" end time: Dec 14 18:39 CST
+"matrix2d_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 14 18:39 CST
