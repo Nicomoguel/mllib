@@ -19,6 +19,10 @@ class Matrix2D{
     // destructor
     ~Matrix2D();
 
+    // print matrix
+
+    void printMatrix() const;
+
     // configuration
     bool resize(int nRows, int nCols);
 
@@ -69,6 +73,8 @@ class Matrix2D{
     // hadamard product
     Matrix2D<T> hadamard(const Matrix2D<T>& ref);
 
+    // a*e b*f c*g d*h   e f g h
+
     Matrix2D<T> transpose() const;
 
     // matrix manipulation functions
@@ -110,6 +116,16 @@ class Matrix2D{
     static Matrix2D<T>identity(int size);
 
     static Matrix2D<T>random(int rows, int cols, const T& minimum, const T& maximum);
+
+    // elemental operations
+    
+    void scaleRow(int index, const T& scalar);
+
+    void addScaledRow(int indexSource, const T& scalar, int indexDest);
+
+    // gaussian elimination
+
+    Matrix2D<T> gaussianElimination() const;
 
 
 
@@ -182,6 +198,21 @@ Matrix2D<T>::~Matrix2D(){
         delete[] matrixData;
     }
 }
+
+// ===========================================
+// PRINT MATRIX
+// ===========================================
+
+template<class T>
+void Matrix2D<T>::printMatrix() const{
+    for(int i = 0; i < nRows; i++){
+        for(int j = 0; j < nCols; j++){
+            std::cout<<getElement(i, j)<<' ';
+        }
+        std::cout<<'\n';
+    }
+}
+
 
 // ===========================================
 // CONFIGURATION FUNCTION
@@ -733,8 +764,8 @@ Matrix2D<T> Matrix2D<T>::random(int rows, int cols, const T& minimum, const T& m
     std::mt19937 gen(rd());
     int nElements = rows * cols;
     T* temp = new T[nElements];
-    if constexpr(std::is_integral_v<T>){
-        // es int o long
+    if constexpr(std::is_integral_v<T>){ // constexpr 
+        // int or long
         std::uniform_int_distribution<> dist(minimum, maximum);
         for(int i = 0; i < nElements; i++){
             T randomVal = dist(gen);
@@ -742,7 +773,7 @@ Matrix2D<T> Matrix2D<T>::random(int rows, int cols, const T& minimum, const T& m
         }  
     }
     else{
-        // es float o double std::is_floating_point<T>
+        // float or double std::is_floating_point<T>
         std::uniform_real_distribution<> dist(minimum, maximum);
         for(int i = 0; i < nElements; i++){
             T randomVal = dist(gen);
@@ -753,6 +784,59 @@ Matrix2D<T> Matrix2D<T>::random(int rows, int cols, const T& minimum, const T& m
     Matrix2D<T> answer(rows, cols, temp);
     delete[] temp;
     return answer;
+}
+
+// ===========================================
+// ELEMENTAL OPERATIONS
+// ===========================================
+
+template<class T>
+void Matrix2D<T>::scaleRow(int index, const T& scalar){
+    for(int i = 0; i < nCols; i++){
+        int linearIndex = Sub2Ind(index, i);
+        matrixData[linearIndex] *= scalar;
+    }
+}
+
+template<class T>
+void Matrix2D<T>::addScaledRow(int indexSource, const T& scalar, int indexDest){
+    
+    for(int i = 0; i < nCols; i++){
+        int sourceLinearIndex = Sub2Ind(indexSource, i);
+        int destLinearIndex = Sub2Ind(indexDest, i);
+        matrixData[destLinearIndex] += (matrixData[sourceLinearIndex] * scalar);
+    }
+
+}
+
+// ===========================================
+// GAUSSIAN ELIMINATION
+// ===========================================
+
+template<class T>
+Matrix2D<T> Matrix2D<T>::gaussianElimination() const{
+    Matrix2D<T> result(*this); // *this represents the actual object
+    int rows = nRows;
+    int cols = nCols;
+    int pivotRow = 0;
+    for(int col = 0; col < cols && pivotRow < rows; col++){
+        int candidate = pivotRow;
+        while(candidate < rows && result.getElement(candidate, col) == T{}){
+            candidate++;
+        }
+        if(candidate == rows){
+            continue; // esta columna no tiene pivote
+        }
+        result.swapRows(pivotRow, candidate);
+        T pivot = result.getElement(pivotRow, col);
+        for(int row = pivotRow + 1; row < rows; row++){
+            T factor = result.getElement(row, col) / pivot;
+            result.addScaledRow(pivotRow, -factor, row);
+            result.setElement(row, col, T{});
+        }
+        pivotRow++;
+    }
+    return result;
 }
 
 

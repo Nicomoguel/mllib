@@ -5,17 +5,6 @@
 
 using namespace std;
 
-template<class T>
-void PrintMatrix(Matrix2D<T>& matrix){
-    int nRows = matrix.getNumRows();
-    int nCols = matrix.getNumCols();
-    for(int i = 0; i < nRows; i++){
-        for(int j = 0; j < nCols; j++){
-            cout<<matrix.getElement(i,j) << " ";
-        }
-        cout<<'\n';
-    }
-}
 
 int main(){
 
@@ -27,12 +16,12 @@ int main(){
     
 
     cout<<"Elements of matrix 1: \n";
-    PrintMatrix(matrix1);
+    matrix1.printMatrix();
 
     cout<<'\n';
 
     cout<<"Elements of matrix 2: \n";
-    PrintMatrix(matrix2);
+    matrix2.printMatrix();
 
     cout<<'\n';
 
@@ -40,7 +29,7 @@ int main(){
 
     Matrix2D<double> matrix3 = matrix1.reshape(6,2);
 
-    PrintMatrix(matrix3);
+    matrix3.printMatrix();
 
     cout<<'\n';
 
@@ -48,42 +37,42 @@ int main(){
 
     Matrix2D<double> matrix4 = matrix2.flatten();
 
-    PrintMatrix(matrix4);
+    matrix4.printMatrix();
 
     cout<<'\n';
 
     cout<<"Matrix 1 row 3: \n";
 
     Matrix2D<double> matrix5 = matrix1.row(2);
-    PrintMatrix(matrix5);
+    matrix5.printMatrix();
 
     cout<<'\n';
 
     cout<<"Matrix 2 col 1: \n";
 
     Matrix2D<double> matrix6 = matrix2.col(0);
-    PrintMatrix(matrix6);
+    matrix6.printMatrix();
 
     cout<<'\n';
 
     cout<<"Swapping row 1 and 3 of matrix 1: \n";
 
     matrix1.swapRows(0, 2);
-    PrintMatrix(matrix1);
+    matrix1.printMatrix();
 
     cout<<'\n';
 
     cout<<"Swapping col 1 and 2 of matrix 2: \n";
 
     matrix2.swapCols(0,1);
-    PrintMatrix(matrix2);
+    matrix2.printMatrix();
 
     cout<<'\n';
 
     cout<<"Filling matrix 1 with 1's: \n";
 
     matrix1.fill(1.0);
-    PrintMatrix(matrix1);
+    matrix1.printMatrix();
 
     cout<<'\n';
 

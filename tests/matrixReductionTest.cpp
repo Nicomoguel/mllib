@@ -2,18 +2,6 @@
 #include "../include/Matrix2D.hpp"
 using namespace std;
 
-template<class T>
-void PrintMatrix(Matrix2D<T>& matrix){
-    int nRows = matrix.getNumRows();
-    int nCols = matrix.getNumCols();
-    for(int i = 0; i < nRows; i++){
-        for(int j = 0; j < nCols; j++){
-            cout<<matrix.getElement(i,j) << " ";
-        }
-        cout<<'\n';
-    }
-}
-
 int main(){
 
     int data3[4] = {1,2,3,4};
@@ -23,7 +11,7 @@ int main(){
 
     cout<<"Matrix of integers: \n";
 
-    PrintMatrix(matrix7);
+    matrix7.printMatrix();
 
     cout<<'\n';
 
