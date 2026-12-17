@@ -205,12 +205,14 @@ Matrix2D<T>::~Matrix2D(){
 
 template<class T>
 void Matrix2D<T>::printMatrix() const{
+    std::cout<<'\n';
     for(int i = 0; i < nRows; i++){
         for(int j = 0; j < nCols; j++){
             std::cout<<getElement(i, j)<<' ';
         }
         std::cout<<'\n';
     }
+    std::cout<<'\n';
 }
 
 
@@ -821,14 +823,23 @@ Matrix2D<T> Matrix2D<T>::gaussianElimination() const{
     int pivotRow = 0;
     for(int col = 0; col < cols && pivotRow < rows; col++){
         int candidate = pivotRow;
-        while(candidate < rows && result.getElement(candidate, col) == T{}){
+        // we need to implement partial pivoting
+        int maxPivot = candidate;
+        bool enc = false;
+
+        while(candidate < rows){
+            T currElement = result.getElement(candidate, col);
+            if(currElement != T{}) enc = true;
+            T maxElement = result.getElement(maxPivot, col);
+            if(abs(currElement) > abs(maxElement)) maxPivot = candidate;
             candidate++;
         }
-        if(candidate == rows){
-            continue; // esta columna no tiene pivote
-        }
-        result.swapRows(pivotRow, candidate);
+
+        if(!enc) continue; // there is no pivot
+
+        result.swapRows(pivotRow, maxPivot);
         T pivot = result.getElement(pivotRow, col);
+
         for(int row = pivotRow + 1; row < rows; row++){
             T factor = result.getElement(row, col) / pivot;
             result.addScaledRow(pivotRow, -factor, row);
