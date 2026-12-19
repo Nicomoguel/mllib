@@ -59,6 +59,8 @@ int main(){
 
     matrix13.printMatrix();
 
+    matrix.gaussJordanElimination().printMatrix();
+
     cout<<"Hello, World\n";
 
     return 0;

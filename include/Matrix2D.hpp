@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <iterator>
 #include <random>
-
+#include <limits>
 template<class T>
 class Matrix2D{
 
@@ -127,6 +127,8 @@ class Matrix2D{
 
     Matrix2D<T> gaussianElimination() const;
 
+    Matrix2D<T> gaussJordanElimination() const;
+
 
 
 
@@ -208,7 +210,9 @@ void Matrix2D<T>::printMatrix() const{
     std::cout<<'\n';
     for(int i = 0; i < nRows; i++){
         for(int j = 0; j < nCols; j++){
-            std::cout<<getElement(i, j)<<' ';
+            T element = getElement(i, j);
+            if(element == T{}) std::cout<<"0 ";
+            else std::cout<<element<<' ';
         }
         std::cout<<'\n';
     }
@@ -812,34 +816,60 @@ void Matrix2D<T>::addScaledRow(int indexSource, const T& scalar, int indexDest){
 }
 
 // ===========================================
-// GAUSSIAN ELIMINATION
+// GAUSSIAN ELIMINATION (ROW ECHELON FORM)
 // ===========================================
 
 template<class T>
 Matrix2D<T> Matrix2D<T>::gaussianElimination() const{
+
+    static_assert(std::is_floating_point_v<T>, "Please use float or double for gaussian elimination");
+
     Matrix2D<T> result(*this); // *this represents the actual object
     int rows = nRows;
     int cols = nCols;
     int pivotRow = 0;
+
+    /*
+    lo que la IA quiere hacer es buscar el valor con mayor magnitud
+    de toda la matriz y con eso calcular la tolerancia
+    tol = epsilon * max(rows, cols) * scale
+    */
+
+    T scale = T{};
+
+    for(int row = 0; row < rows; row++){
+        for(int col = 0; col < cols; col++){
+            T value = std::abs(getElement(row, col));
+            if(value > scale) scale = value;
+        }
+    }
+
+    T tol = std::numeric_limits<T>::epsilon() * static_cast<T>(std::max(rows, cols)) * scale;
+
+
+
     for(int col = 0; col < cols && pivotRow < rows; col++){
         int candidate = pivotRow;
-        // we need to implement partial pivoting
+
         int maxPivot = candidate;
-        bool enc = false;
+
+        T maxAbs = T{};
 
         while(candidate < rows){
             T currElement = result.getElement(candidate, col);
-            if(currElement != T{}) enc = true;
-            T maxElement = result.getElement(maxPivot, col);
-            if(abs(currElement) > abs(maxElement)) maxPivot = candidate;
+            T currAbs = std::abs(currElement);
+            if(currAbs > maxAbs){
+                maxAbs = currAbs;
+                maxPivot = candidate;
+            }
             candidate++;
         }
 
-        if(!enc) continue; // there is no pivot
+        if(maxAbs <= tol) continue; // no hay pivote significativo
 
         result.swapRows(pivotRow, maxPivot);
         T pivot = result.getElement(pivotRow, col);
-
+        
         for(int row = pivotRow + 1; row < rows; row++){
             T factor = result.getElement(row, col) / pivot;
             result.addScaledRow(pivotRow, -factor, row);
@@ -850,7 +880,60 @@ Matrix2D<T> Matrix2D<T>::gaussianElimination() const{
     return result;
 }
 
+// ===========================================
+// GAUSS JORDAN ELIMINATION (REDUCED ROW ECHELON FORM)
+// ===========================================
 
+template<class T>
+Matrix2D<T> Matrix2D<T>::gaussJordanElimination() const{
 
+    static_assert(std::is_floating_point_v<T>, "Please use float or double for gaussian elimination");
+
+    // row echelon form
+    Matrix2D<T> result = (*this).gaussianElimination();
+
+    // reduced row echelon form
+
+    int rows = nRows;
+    int cols = nCols;
+
+    // primero, tengo que buscar los pivotes
+    // despues, hacer 0 toda la parte superior de esa columna
+    //int pivotCol = 0;
+
+    T scale = T{};
+
+    for(int row = 0; row < rows; row++){
+        for(int col = 0; col < cols; col++){
+            T value = std::abs(getElement(row, col));
+            if(value > scale) scale = value;
+        }
+    }
+
+    T tol = std::numeric_limits<T>::epsilon() * static_cast<T>(std::max(rows, cols)) * scale;
+
+    
+
+    for(int row = rows-1; row >= 0; row--){
+        int candidate = 0;
+        while(candidate < cols && std::abs(result.getElement(row, candidate)) <= tol){
+            result.setElement(row, candidate, T{}); // elemento muy insignificante, lo paso a 0
+            candidate++; // es 0 o sea no es un pivote
+        }
+        if(candidate == cols) continue; // fila de 0's, no hay pivote
+        // despues, hacer el pivote 1
+        T pivot = result.getElement(row, candidate);
+        result.scaleRow(row, T{1} / pivot); // lo multiplicamos por su inverso multiplicativo
+        result.setElement(row, candidate, T{1});
+        // despues, hacer todos los que estan arriba de el 0
+        for(int tempRow = row - 1; tempRow >= 0; tempRow--){
+            T factor = result.getElement(tempRow, candidate);
+            result.addScaledRow(row, -factor, tempRow);
+            result.setElement(tempRow, candidate, T{});
+        }
+    }
+    return result;
+
+}
 
 #endif
